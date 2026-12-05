@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { onPreloaderClear } from "@/components/preloader/preloaderState";
 
 /**
  * One controller for scroll-driven motion across the site. Server components
@@ -22,7 +23,12 @@ export default function MotionController() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
+    let ctx: gsap.Context | undefined;
+    let id = 0;
+    // On a first visit, wait for the preloader to dissolve so reveals that
+    // start in view aren't spent underneath the overlay.
+    const release = onPreloaderClear(() => {
+    ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>("[data-mask]").forEach((el) => {
         const lines = el.querySelectorAll("[data-mask-line] > span");
         gsap.to(lines, {
@@ -83,12 +89,14 @@ export default function MotionController() {
 
     // Images and fonts change layout after mount; re-measure once settled.
     const refresh = () => ScrollTrigger.refresh();
-    const id = window.setTimeout(refresh, 400);
+    id = window.setTimeout(refresh, 400);
     document.fonts?.ready.then(refresh).catch(() => {});
+    });
 
     return () => {
+      release();
       window.clearTimeout(id);
-      ctx.revert();
+      ctx?.revert();
     };
   }, [pathname]);
 

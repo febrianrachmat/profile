@@ -252,6 +252,60 @@ body::after {
   animation-delay: calc(var(--d, 0) * 1s + 0.05s);
 }
 
+/* ------------------------------------------------------------------ */
+/* Preloader (components/preloader). Visible only while <html> carries */
+/* data-preloader="show" | "leaving", which the head script sets on a  */
+/* tab's first visit. Without JS it never appears.                     */
+/* ------------------------------------------------------------------ */
+#rf-preloader {
+  display: none;
+}
+html[data-preloader="show"] #rf-preloader,
+html[data-preloader="leaving"] #rf-preloader {
+  display: flex;
+}
+html[data-preloader="leaving"] #rf-preloader {
+  pointer-events: none;
+}
+html[data-preloader="show"] {
+  overflow: hidden;
+}
+/* The logo lands on first paint, without waiting for hydration. It animates
+   an inner element so the GSAP exit can still drive [data-pl-logo]. */
+@keyframes pl-logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+html[data-preloader="show"] #rf-preloader [data-pl-logo] > span {
+  animation: pl-logo-in 1.2s var(--ease-expo) 0.1s both;
+}
+/* Starting states, so nothing pops before the timeline takes over */
+html[data-preloader="show"] #rf-preloader [data-pl-ring],
+html[data-preloader="show"] #rf-preloader [data-pl-meta] {
+  opacity: 0;
+}
+/* The page's own entrances wait for the dissolve, then play underneath */
+html[data-preloader="show"] .enter-line > span,
+html[data-preloader="show"] .enter-fade,
+html[data-preloader="show"] .enter-clip {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-preloader="show"] #rf-preloader [data-pl-ring],
+  html[data-preloader="show"] #rf-preloader [data-pl-meta] {
+    opacity: 1;
+  }
+  html[data-preloader="show"] #rf-preloader [data-pl-logo] > span {
+    animation: none;
+  }
+}
+
 /* Lenis */
 html.lenis,
 html.lenis body {

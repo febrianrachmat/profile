@@ -10,6 +10,8 @@ import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import MotionController from "@/components/motion/MotionController";
 import Cursor from "@/components/motion/Cursor";
+import Preloader from "@/components/preloader/Preloader";
+import { preloaderHeadScript } from "@/components/preloader/config";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -71,9 +73,10 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-// Marks JS as available before first paint, so scroll-reveal initial states
-// only ever hide content that JavaScript will reveal.
-const jsFlag = `document.documentElement.classList.add('js')`;
+// Runs before first paint: marks JS as available (so scroll-reveal initial
+// states only hide what JS will reveal) and decides from sessionStorage
+// whether this tab sees the preloader.
+const jsFlag = preloaderHeadScript;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -122,6 +125,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SmoothScroll />
         <MotionController />
         <Cursor />
+        <Preloader />
         <Analytics />
         <SpeedInsights />
       </body>

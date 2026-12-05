@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { portrait } from "@/lib/site";
 import type { ParticleQuality } from "./ParticlePortrait";
+import { onPreloaderClear } from "@/components/preloader/preloaderState";
 
 // three.js + R3F stay out of the initial bundle; they load after first paint.
 const ParticlePortrait = dynamic(() => import("./ParticlePortrait"), { ssr: false });
@@ -49,17 +50,28 @@ export default function PortraitStage({ className = "" }: { className?: string }
   useEffect(() => {
     const next = detectTier();
     if (next === "static") return;
-    // Wait for the browser to be idle so the canvas never competes with LCP.
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setTier(next), { timeout: 1500 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const id = window.setTimeout(() => setTier(next), 400);
-    return () => window.clearTimeout(id);
+    let cancelIdle = () => {};
+    // Start only once the first-visit preloader is dissolving (so its
+    // particles never share the GPU with this scene), then wait for idle
+    // so the canvas never competes with LCP. The point cloud then
+    // assembles as the hero is revealed.
+    const release = onPreloaderClear(() => {
+      if (w.requestIdleCallback) {
+        const id = w.requestIdleCallback(() => setTier(next), { timeout: 1500 });
+        cancelIdle = () => w.cancelIdleCallback?.(id);
+      } else {
+        const id = window.setTimeout(() => setTier(next), 400);
+        cancelIdle = () => window.clearTimeout(id);
+      }
+    });
+    return () => {
+      release();
+      cancelIdle();
+    };
   }, []);
 
   return (

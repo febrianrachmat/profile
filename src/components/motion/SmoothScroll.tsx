@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { onPreloaderClear, readPreloaderState } from "@/components/preloader/preloaderState";
 
 let lenis: Lenis | null = null;
 
@@ -35,7 +36,12 @@ export default function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    // Hold the page still behind the first-visit preloader.
+    if (readPreloaderState() === "show") instance.stop();
+    const releasePreloader = onPreloaderClear(() => instance.start());
+
     return () => {
+      releasePreloader();
       gsap.ticker.remove(tick);
       instance.destroy();
       lenis = null;
