@@ -1,80 +1,46 @@
-# Personal Portfolio — Rachmat Febrian
+# Rachmat Febrian — Portfolio
 
-Website portofolio personal Full Stack Software Engineer. Dibangun dengan **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, dan **Framer Motion**. Mendukung dua bahasa (Indonesia & Inggris), intro loader, cursor spotlight, scroll progress, dan animasi scroll yang halus.
+Personal portfolio of a full stack developer. Next.js App Router, TypeScript, Tailwind CSS, GSAP (+ ScrollTrigger), Lenis, and a React Three Fiber point-cloud portrait.
 
-## ✨ Fitur
-
-- **Bilingual (ID / EN)** — toggle bahasa instan, preferensi tersimpan di `localStorage`.
-- **Desain modern** — light/dark theme, layout responsif dengan sticky header.
-- **Animasi** — intro loader, scroll reveal (Framer Motion), cursor spotlight, scroll progress bar.
-- **Responsif** — tampil rapi di mobile, tablet, dan desktop.
-- **SEO-ready** — metadata Open Graph, JSON-LD Person schema, sitemap, robots.txt.
-- **Vercel-ready** — siap deploy tanpa konfigurasi tambahan.
-
-## 🚀 Menjalankan secara lokal
+## Run
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:3000
+npm run build && npm start
 ```
 
-Buka [http://localhost:3000](http://localhost:3000).
+CI (`.github/workflows/ci.yml`) runs type-check, lint, and a production build on every push.
 
-## 📝 Mengganti konten
+## Routes
 
-Semua konten ada di satu tempat agar mudah diedit:
+| Route          | What it is                                                        |
+| -------------- | ----------------------------------------------------------------- |
+| `/`            | Hero with particle portrait, selected works, about, stack, contact |
+| `/work`        | Featured project + filterable archive                              |
+| `/work/[slug]` | Case study for every project (sections render only if data exists) |
+| `/about`       | Story, experience, education, engineering principles               |
+| `/stack`       | Technology × project matrix and per-category detail                |
+| `/contact`     | Email and verified social links                                    |
 
-- **`src/lib/content.ts`** — data dirimu:
-  - `profile` → nama, role, tagline, email, link sosial media, resume.
-  - `about` → paragraf "Tentang Saya" (ID & EN).
-  - `timeline` → riwayat pengalaman, pendidikan, sertifikasi.
-  - `projects` → daftar projek (judul, deskripsi, tech, link, repo).
-  - `skills` → keahlian per kategori.
-  - `ui` → label UI (tombol, heading section, dsb).
-- **`src/lib/i18n.tsx`** — context bahasa + helper `t()`.
+Old `/projects/[slug]` links redirect to `/work/[slug]`.
 
-Setiap field bilingual punya kunci `en` dan `id`.
+## Editing content
 
-## 📄 Resume
+- **`src/lib/content.ts`** — single source of truth: profile, contact details, timeline, projects, and case studies (bilingual EN/ID; the site renders EN).
+- **`src/lib/work.ts`** — homepage selection (`selectedSlugs`) and the featured project on `/work`.
+- **`src/lib/stack.ts`** — skills, each tied to the projects that use it. Only add a technology with real usage behind it.
+- **`src/lib/story.ts`** — career story and engineering principles copy.
+- **`src/lib/site.ts`** — site URL, navigation, location, and the **portrait**.
 
-CV tersedia di `public/resume.pdf`. Ganti file tersebut untuk memperbarui link download di Hero.
+### Replacing the portrait
 
-## 🛠️ Build untuk produksi
+Run `node scripts/build-brand-assets.mjs path/to/photo.jpg`. It writes a 4:5 JPEG to `public/portrait/rachmat-febrian.jpg`, which `portrait` in `src/lib/site.ts` points at; the particle system samples it automatically. The same script regenerates the RF monogram (`public/brand/rf-mark.png`) from `public/logo-original.png`.
 
-```bash
-npm run build
-npm start
-```
+## How the motion system works
 
-## ☁️ Deploy ke Vercel
-
-1. Push repo ini ke GitHub (`github.com/febrianrachmat/profile`).
-2. Import project di [vercel.com](https://vercel.com).
-3. Set env `NEXT_PUBLIC_SITE_URL` ke URL production (opsional, untuk sitemap/OG).
-4. Vercel mendeteksi Next.js otomatis — klik **Deploy**. Selesai.
-
-## 📂 Struktur
-
-```
-src/
-├── app/
-│   ├── globals.css       # Tailwind + custom styles
-│   ├── layout.tsx        # Root layout, fonts, metadata, JSON-LD
-│   ├── page.tsx          # Perakitan halaman
-│   ├── sitemap.ts        # Sitemap otomatis
-│   ├── robots.ts         # Robots.txt
-│   └── not-found.tsx     # Halaman 404
-├── components/
-│   ├── Header.tsx        # Navigasi + toggle tema & bahasa
-│   ├── Loader.tsx        # Intro loader
-│   ├── ScrollProgress.tsx
-│   ├── Spotlight.tsx     # Efek cahaya mengikuti kursor
-│   └── sections/         # Hero, About, Experience, Skills, Projects, Contact
-└── lib/
-    ├── content.ts        # ← Konten utama (edit di sini)
-    └── i18n.tsx          # Context bahasa + helper
-```
-
----
-
-Dibuat dengan ❤️ menggunakan Next.js & Tailwind CSS.
+- **Above the fold**: CSS entrance animations (`.enter-line`, `.enter-fade`, `.enter-clip`) so first paint never waits for JavaScript.
+- **On scroll**: `MotionController` reads data attributes — `data-mask`, `data-reveal`, `data-stagger`, `data-parallax` — so server components need no client code.
+- **Particles** (`src/components/hero/`): the portrait is sampled into a point cloud (edge + luminance weighted) and animated entirely in GLSL. Loaded after idle, paused off-screen, reduced on tablets, replaced by a static image on phones, with reduced motion, or without WebGL.
+- **Page transitions**: `app/template.tsx` plays an entrance on client navigation only; it never delays navigation.
+- Everything respects `prefers-reduced-motion`. The custom cursor and magnetic buttons only run on fine pointers.

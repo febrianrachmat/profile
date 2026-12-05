@@ -1,124 +1,127 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Instrument_Serif, JetBrains_Mono, Outfit } from "next/font/google";
+import { Inter, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/lib/theme";
-import { LocaleProvider } from "@/lib/i18n";
 import { profile } from "@/lib/content";
+import { portrait, siteUrl } from "@/lib/site";
+import Nav from "@/components/layout/Nav";
+import Footer from "@/components/layout/Footer";
+import SmoothScroll from "@/components/motion/SmoothScroll";
+import MotionController from "@/components/motion/MotionController";
+import Cursor from "@/components/motion/Cursor";
 
-const outfit = Outfit({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-  weight: ["400", "500", "600"],
-});
-
-const instrumentSerif = Instrument_Serif({
+const display = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
+  display: "swap",
+  weight: ["400", "500", "700"],
+});
+
+const body = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const serif = Instrument_Serif({
+  subsets: ["latin"],
+  variable: "--font-serif",
   display: "swap",
   weight: ["400"],
   style: ["normal", "italic"],
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://profile-seven-swart.vercel.app";
+const title = `${profile.name} · Full Stack Developer & Creative Technologist`;
+const description =
+  "Full stack developer in Surabaya building end-to-end products with Next.js, NestJS, and PostgreSQL. Case studies from Kinova, MamaBear, SHARK, and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${profile.name} · Full Stack Software Engineer`,
-  description: profile.tagline.en,
+  title: { default: title, template: `%s · ${profile.name}` },
+  description,
   keywords: [
     "Full Stack Developer",
-    "Software Engineer",
-    "Web Developer",
-    "React",
+    "Frontend Engineer",
+    "Creative Technologist",
     "Next.js",
+    "React",
     "NestJS",
+    "TypeScript",
+    "Surabaya",
     profile.name,
   ],
-  authors: [{ name: profile.name }],
+  authors: [{ name: profile.name, url: siteUrl }],
   creator: profile.name,
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: {
-    title: `${profile.name} · Full Stack Software Engineer`,
-    description: profile.tagline.en,
+    title,
+    description,
     url: "/",
     siteName: profile.name,
     type: "website",
     locale: "en_US",
-    alternateLocale: "id_ID",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: `${profile.name} · Full Stack Software Engineer`,
-    description: profile.tagline.en,
-  },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t='dark';}document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+export const viewport: Viewport = {
+  themeColor: "#080D1B",
+  colorScheme: "dark",
+};
 
-const localeInitScript = `(function(){try{var l=localStorage.getItem('locale');if(l!=='en'&&l!=='id'){l='en';}document.documentElement.lang=l;}catch(e){document.documentElement.lang='en';}})();`;
+// Marks JS as available before first paint, so scroll-reveal initial states
+// only ever hide content that JavaScript will reveal.
+const jsFlag = `document.documentElement.classList.add('js')`;
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  jobTitle: "Full Stack Software Engineer",
-  email: profile.email,
+  jobTitle: profile.role.en,
+  email: `mailto:${profile.email}`,
   url: siteUrl,
-  image: `${siteUrl}${profile.avatarUrl}`,
+  image: `${siteUrl}${portrait.src}`,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Surabaya",
     addressCountry: "ID",
   },
-  sameAs: [
-    profile.socials.github,
-    profile.socials.linkedin,
-    profile.socials.instagram,
-  ].filter(Boolean),
-  knowsAbout: [
-    "Next.js",
-    "React",
-    "NestJS",
-    "TypeScript",
-    "PostgreSQL",
-    "Prisma",
-  ],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Airlangga University" },
+  sameAs: [profile.socials.github, profile.socials.linkedin, profile.socials.instagram].filter(Boolean),
+  knowsAbout: ["Next.js", "React", "NestJS", "TypeScript", "PostgreSQL", "Prisma"],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      data-theme="dark"
-      className={`${outfit.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
+      className={`${display.variable} ${body.variable} ${serif.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <script dangerouslySetInnerHTML={{ __html: localeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="font-sans">
-        <ThemeProvider>
-          <LocaleProvider>{children}</LocaleProvider>
-        </ThemeProvider>
+      <body>
+        <a
+          href="#main"
+          className="sr-only z-[110] rounded-full bg-volt px-5 py-3 font-display text-sm text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        >
+          Skip to content
+        </a>
+        <Nav />
+        <main id="main" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
+        <Footer />
+        <SmoothScroll />
+        <MotionController />
+        <Cursor />
         <Analytics />
         <SpeedInsights />
       </body>

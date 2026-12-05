@@ -2,22 +2,31 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-ink-soft">
-        404
+    <section className="shell flex min-h-[85svh] flex-col justify-center pt-[var(--nav-h)]">
+      <p className="label enter-fade">
+        Error <span className="text-glow">/</span> 404
       </p>
-      <h1 className="mt-4 font-display text-4xl text-ink sm:text-5xl">
-        Page not found
+      <h1 className="mt-6 text-mega font-bold uppercase">
+        <span className="enter-line">
+          <span style={{ ["--d" as string]: 0.1 }}>Lost in</span>
+        </span>
+        <span className="enter-line">
+          <span style={{ ["--d" as string]: 0.18 }}>
+            the <span className="font-serif font-normal normal-case italic text-glow">void.</span>
+          </span>
+        </span>
       </h1>
-      <p className="mt-4 max-w-md text-ink-muted">
-        The page you&apos;re looking for doesn&apos;t exist or has been moved.
+      <p className="enter-fade mt-8 max-w-md leading-relaxed" style={{ ["--d" as string]: 0.35 }}>
+        This page doesn&apos;t exist or has moved. The work is still where it was.
       </p>
-      <Link
-        href="/"
-        className="btn btn-primary mt-8"
-      >
-        Back to home
-      </Link>
-    </div>
+      <div className="enter-fade mt-10 flex flex-wrap gap-4" style={{ ["--d" as string]: 0.45 }}>
+        <Link href="/" className="btn btn-solid">
+          Back home
+        </Link>
+        <Link href="/work" className="btn">
+          See the work →
+        </Link>
+      </div>
+    </section>
   );
 }

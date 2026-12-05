@@ -5,11 +5,15 @@ import { profile } from "@/lib/content";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = `${profile.name} · Full Stack Software Engineer`;
+export const alt = `${profile.name} · Full Stack Developer & Creative Technologist`;
 
 export default function OpengraphImage() {
-  const logo = readFileSync(join(process.cwd(), "public", "logo-rf.png"));
-  const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
+  const read = (...p: string[]) =>
+    `data:image/${p.at(-1)!.endsWith(".png") ? "png" : "jpeg"};base64,${readFileSync(
+      join(process.cwd(), "public", ...p),
+    ).toString("base64")}`;
+  const mark = read("brand", "rf-mark.png");
+  const photo = read("portrait", "rachmat-febrian.jpg");
 
   return new ImageResponse(
     (
@@ -19,38 +23,42 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: "80px",
+          justifyContent: "space-between",
+          padding: "72px 80px",
           background:
-            "linear-gradient(135deg, rgb(12, 12, 11) 0%, rgb(22, 21, 19) 55%, rgb(28, 22, 20) 100%)",
-          color: "rgb(242, 237, 228)",
+            "radial-gradient(circle at 85% 20%, rgba(40,100,255,0.28), rgba(16,28,53,0.6) 40%, #080D1B 75%)",
+          color: "#F5F7FC",
           fontFamily: "sans-serif",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={logoSrc}
-          width={200}
-          height={133}
-          style={{ objectFit: "contain", marginBottom: 36 }}
+          src={photo}
+          width={320}
+          height={400}
           alt=""
-        />
-        <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>
-          {profile.name}
-        </div>
-        <div style={{ fontSize: 36, color: "rgb(232, 122, 98)", marginTop: 12 }}>
-          Full Stack Software Engineer
-        </div>
-        <div
           style={{
-            fontSize: 28,
-            color: "rgb(163, 157, 147)",
-            marginTop: 24,
-            maxWidth: 900,
-            lineHeight: 1.4,
+            position: "absolute",
+            right: 80,
+            top: 115,
+            borderRadius: 4,
+            
+            opacity: 0.9,
           }}
-        >
-          {profile.tagline.en}
+        />
+        <div style={{ display: "flex", alignItems: "center", gap: 24, fontSize: 20, letterSpacing: 3, color: "#8794AD" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={mark} width={62} height={56} alt="" />
+          <span>PORTFOLIO / 2026 · SURABAYA, INDONESIA</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ fontSize: 150, fontWeight: 700, lineHeight: 0.86, letterSpacing: -8 }}>RACHMAT</div>
+          <div style={{ display: "flex", fontSize: 150, fontWeight: 700, lineHeight: 0.86, letterSpacing: -8 }}>
+            FEBRIAN<span style={{ color: "#2864FF" }}>.</span>
+          </div>
+        </div>
+        <div style={{ display: "flex", fontSize: 21, letterSpacing: 3, color: "#A8C7FF" }}>
+          FULL STACK DEVELOPER · CREATIVE TECHNOLOGIST
         </div>
       </div>
     ),
