@@ -101,7 +101,7 @@ export default function Nav() {
         </div>
 
         <ul className="hidden items-center gap-9 md:flex">
-          {navLinks.map((link, i) => {
+          {navLinks.map((link) => {
             const active = isActive(pathname, link.href);
             return (
               <li key={link.href}>
@@ -112,10 +112,7 @@ export default function Nav() {
                     active ? "text-ink" : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  <span className="link-draw pb-0.5">{link.label}</span>
-                  <sup className={`text-[0.6rem] tabular-nums ${active ? "text-volt" : "text-ink-muted/70"}`}>
-                    0{i + 1}
-                  </sup>
+                  <span className={`link-draw pb-0.5 ${active ? "[background-size:100%_1px]" : ""}`}>{link.label}</span>
                 </Link>
               </li>
             );
@@ -165,19 +162,18 @@ export default function Nav() {
             <Link
               href="/"
               aria-current={pathname === "/" ? "page" : undefined}
-              className="flex items-baseline gap-4 py-2 font-display text-[3.25rem] font-medium leading-none tracking-[-0.045em] text-ink"
+              className="flex items-baseline gap-4 py-2 font-display text-[3.25rem] font-medium leading-none tracking-[-0.045em] text-ink aria-[current=page]:text-glow"
             >
-              <span className="label-index">00</span>Home
+              Home
             </Link>
           </li>
-          {navLinks.map((link, i) => (
+          {navLinks.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 aria-current={isActive(pathname, link.href) ? "page" : undefined}
                 className="flex items-baseline gap-4 py-2 font-display text-[3.25rem] font-medium leading-none tracking-[-0.045em] text-ink aria-[current=page]:text-glow"
               >
-                <span className="label-index">0{i + 1}</span>
                 {link.label}
               </Link>
             </li>
